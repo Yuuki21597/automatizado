@@ -435,11 +435,7 @@ EOF
 			echo "$ruta_completa"
 			if [[ -f "$ruta_completa" ]]; then
 				extension=$(file --mime-type -b "$ruta_completa")
-				if [[ "$extension" == "image/gif" ]]; then
-					copyq write text/uri-list "file://$ruta_completa"
-				else
-					copyq write "$extension" - < "$ruta_completa"
-				fi
+				copyq write text/uri-list "file://$ruta_completa"
 
 				copyq select 0
 				copyq paste
