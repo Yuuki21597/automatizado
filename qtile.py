@@ -1235,9 +1235,7 @@ def inicio_único() -> None:
 
 @hook.subscribe.startup
 def inicio_recurrente() -> None:
-	cambiar_manejo_de_capturas(primera_vez = True)
-	cambiar_estado_alt_tab(primera_vez = True)
-	notificación('Configuración lista.')
+	pass
 
 @hook.subscribe.client_new
 def nueva_ventana(ventana: Window) -> None:
@@ -1287,6 +1285,8 @@ def reconfiguración_de_pantallas() -> None:
 
 	for ventana in ventanas_a_configurar:
 		posicionado_estático(ventana)
+	
+	notificación('Configuración lista.')
 
 @hook.subscribe.shutdown
 def apagado() -> None:
