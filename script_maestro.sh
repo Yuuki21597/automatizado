@@ -35,8 +35,6 @@ listado_de_unidades() {
 	listado=$(lsblk -n -P -o NAME,TYPE,LABEL | sort -t'"' -k6 | awk -F '"' '$4 == "part" {print $2}')
 
 	mapfile -t unidades_conectadas <<< "$listado"
-
-	unidades_conectadas+=('Yuusha #01' 'Yuusha #03')
 }
 
 montar() {
@@ -63,7 +61,7 @@ montar() {
 	montaje "$unidad"
 }
 
-desmontaje() {
+desmontar() {
 	local etiqueta=$1
 	local etiqueta_escapada="${etiqueta/ /\\\\x20}"
 
@@ -105,6 +103,29 @@ desmontaje() {
 		echo "$contra" | sudo -S rm -d "$punto_de_montaje"
 		notificación "Se ha desmontado $etiqueta." "/usr/share/icons/Papirus/128x128/devices/drive-removable-media.svg"
 	fi
+}
+
+desmontaje() {
+	local unidad=$1
+
+	if [[ "$unidad" == "Yuusha #01" && "$NOMBRE_EQUIPO" != "Yuusha #01" ]]; then
+		local unidad="$USER@192.168.1.210:/"
+	elif [[ "$unidad" == "Yuusha #03" && "$NOMBRE_EQUIPO" != "Yuusha #03" ]]; then
+		local unidad="$USER@192.168.1.45:/"
+	fi
+
+	if [[ "$unidad" != *:* ]]; then
+		local etiqueta=$(lsblk -rno NAME,LABEL | awk -v u="$unidad" '$1==u {print $2}' | sed 's/\\x20/ /g')
+	else
+		local etiqueta="$unidad"
+	fi
+
+	if [[ -z "$etiqueta" ]]; then
+        notificación "No se encontró $unidad." "/usr/share/icons/Papirus/128x128/apps/xfce4-fsguard-plugin-warning.svg"
+        return
+    fi
+
+	desmontar "$etiqueta"
 }
 
 montaje() {
@@ -452,7 +473,7 @@ EOF
 			;;
 			'desmontar')
 				if [[ -n "$3" ]]; then
-					desmontaje "$3"
+					desmontar "$3"
 				fi
 			;;
 			'montaje_de_unidades')
@@ -462,7 +483,7 @@ EOF
 			;;
 			'desmontaje_de_unidades')
 				for unidad in "${unidades_conectadas[@]}"; do
-					desmontar "$unidad"
+					desmontaje "$unidad"
 				done
 			;;
 		esac
