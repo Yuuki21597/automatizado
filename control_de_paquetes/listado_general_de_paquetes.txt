@@ -671,7 +671,7 @@ libdc1394
 protobuf
 verdict
 opencv
-nomacs
+nomacs-git
 lsof
 visual-studio-code-bin
 papirus-icon-theme
@@ -870,3 +870,5 @@ ada
 nodejs-nopt
 node-gyp
 dosfstools
+numactl
+sshfs
