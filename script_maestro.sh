@@ -22,7 +22,6 @@ listado_de_unidades() {
 
 	ignorar_uuid=(
 		"EE3C-A774"                                 # UEFI
-		"6b08f856-edab-4e47-916a-0f5ffff24c44"      # Yuusha #01
 		"F331-EB4E"									# VTOYEFI
 	)
 
@@ -33,39 +32,74 @@ listado_de_unidades() {
 		"/"
 	)
 
-	unidades_conectadas=$(lsblk -n -P -o NAME,TYPE,LABEL | sort -t'"' -k6 | awk -F '"' '$4 == "part" {print $2}')
+	listado=$(lsblk -n -P -o NAME,TYPE,LABEL | sort -t'"' -k6 | awk -F '"' '$4 == "part" {print $2}')
+
+	mapfile -t unidades_conectadas <<< "$listado"
+
+	unidades_conectadas+=('Yuusha #01' 'Yuusha #03')
 }
 
 montar() {
-	local etiqueta=$1
+	local etiqueta="$1"
 
-	local unidad=$(lsblk -n -P -o LABEL,NAME | grep "LABEL=\"$etiqueta\"" | awk -F '"' '{print $4}')
+	if [[ "$etiqueta" == "Yuusha #01" && "$NOMBRE_EQUIPO" != "Yuusha #01" ]]; then
+		local etiqueta="$USER@192.168.1.210:/"
+	elif [[ "$etiqueta" == "Yuusha #03" && "$NOMBRE_EQUIPO" != "Yuusha #03" ]]; then
+		local etiqueta="$USER@192.168.1.45:/"
+	fi
+
+	if [[ "$etiqueta" != *:* ]]; then
+		local unidad=$(lsblk -n -P -o LABEL,NAME | grep "NAME=\"$etiqueta\"" | awk -F '"' '{print $4}')
+	else
+		local unidad="$etiqueta"
+	fi
 
 	if [[ -z "$unidad" ]]; then
 		notificación "No se encontró $etiqueta." "/usr/share/icons/Papirus/128x128/apps/xfce4-fsguard-plugin-warning.svg"
-		exit 1
+		return
 	fi
 
 	montaje "$unidad"
 }
 
-desmontaje() {
+desmontar() {
 	local unidad=$1
 
-	local etiqueta=$(lsblk -rno NAME,LABEL | awk -v u="$unidad" '$1==u {print $2}' | sed 's/\\x20/ /g')
+	if [[ "$unidad" == "Yuusha #01" && "$NOMBRE_EQUIPO" != "Yuusha #01" ]]; then
+		local unidad="$USER@192.168.1.210:/"
+	elif [[ "$unidad" == "Yuusha #03" && "$NOMBRE_EQUIPO" != "Yuusha #03" ]]; then
+		local unidad="$USER@192.168.1.45:/"
+	fi
+
+	if [[ "$unidad" != *:* ]]; then
+		local etiqueta=$(lsblk -rno NAME,LABEL | awk -v u="$unidad" '$1==u {print $2}' | sed 's/\\x20/ /g')
+	else
+		local etiqueta="$unidad"
+	fi
 
 	if [[ -z "$etiqueta" ]]; then
         notificación "No se encontró $unidad." "/usr/share/icons/Papirus/128x128/apps/xfce4-fsguard-plugin-warning.svg"
         return
     fi
 
-	desmontar "$etiqueta"
+	desmontaje "$etiqueta"
 }
 
-desmontar() {
+desmontaje() {
 	local etiqueta=$1
 	local etiqueta_escapada="${etiqueta/ /\\\\x20}"
-	local punto_de_montaje=$(lsblk -rno LABEL,MOUNTPOINT | awk -v e="$etiqueta_escapada" '$1==e {print $2}')
+
+	if [[ "$etiqueta" != *:* ]]; then
+		local punto_de_montaje=$(lsblk -rno LABEL,MOUNTPOINT | awk -v e="$etiqueta_escapada" '$1==e {print $2}')
+	else
+		if [[ "$etiqueta" == *192.168.1.210:* ]]; then
+			local etiqueta="Yuusha #01"
+		elif [[ "$etiqueta" == *192.168.1.45:* ]]; then
+			local etiqueta="Yuusha #03"
+		fi
+		local punto_de_montaje="$HOME/Remoto/$etiqueta"
+	fi
+
 	local punto_de_montaje="${punto_de_montaje/\\x20/ }"
 
 	if [[ -z "$punto_de_montaje" ]]; then
@@ -79,51 +113,93 @@ desmontar() {
 	fi
 
 	if mountpoint -q "$punto_de_montaje"; then
-		echo "$contra" | sudo -S umount "$punto_de_montaje"
+		if [[ "$etiqueta" != *:* ]]; then
+			echo "$contra" | sudo -S umount "$punto_de_montaje"
+		else
+			fusermount3 -u "$punto_de_montaje"
+		fi
 		echo "$contra" | sudo -S rm -d "$punto_de_montaje"
 		notificación "Se ha desmontado $etiqueta." "/usr/share/icons/Papirus/128x128/devices/drive-removable-media.svg"
 	fi
 }
 
 montaje() {
-	local unidad=$1
+	local unidad="$1"
 
-	local uuid=$(lsblk -ln -o UUID,NAME | grep "$unidad" | awk '{print $1}')
-	local etiqueta=$(lsblk -n -P -o LABEL,NAME | grep "$unidad" | awk -F '"' '{print $2}')
-	local tipo=$(lsblk -n -P -o FSTYPE,NAME | grep "$unidad" | awk -F '"' '{print $2}')
-	local punto_de_montaje="/run/media/$USER/$etiqueta"
-	local opciones="rw"
+	if [[ "$unidad" != *:* ]]; then
+		local uuid=$(lsblk -ln -o UUID,NAME | grep "$unidad" | awk '{print $1}')
+		local etiqueta=$(lsblk -n -P -o LABEL,NAME | grep "$unidad" | awk -F '"' '{print $2}')
+		local tipo=$(lsblk -n -P -o FSTYPE,NAME | grep "$unidad" | awk -F '"' '{print $2}')
+		local punto_de_montaje="/run/media/$USER/$etiqueta"
+		local opciones="rw"
 
-	if (echo "${ignorar_etiquetas[@]}" | grep -q "$etiqueta") || (echo "${ignorar_uuid[@]}" | grep -q "$uuid") || (echo "${ignorar_unidades[@]}" | grep -q "$unidad"); then
-		notificación "$etiqueta no se montará." "/usr/share/icons/Papirus/128x128/apps/rtt-rlinux.svg"
-		return
+		if (echo "${ignorar_etiquetas[@]}" | grep -q "$etiqueta") || (echo "${ignorar_uuid[@]}" | grep -q "$uuid") || (echo "${ignorar_unidades[@]}" | grep -q "$unidad"); then
+			notificación "$etiqueta no se montará." "/usr/share/icons/Papirus/128x128/apps/rtt-rlinux.svg"
+			return
+		fi
+
+		if ( mount | grep -q "/dev/$unidad" ); then
+			notificación "$etiqueta ya está montado." "/usr/share/icons/Papirus/128x128/apps/disk-usage-analyzer.svg"
+			return
+		fi
+
+		if [[ $tipo == 'ntfs' ]]; then
+			notificación "$etiqueta es una unidad NTFS. Ejecutando reparación para evitar errores al montarlo." "/usr/share/icons/Papirus/128x128/apps/disk-utility.svg"
+			echo "$contra" | sudo -S ntfsfix -d -b "/dev/$unidad"
+			opciones+=",uid=1000,gid=1000"
+			tipo="ntfs-3g"
+		elif [[ $tipo == 'exfat' ]]; then
+			notificación "$etiqueta es una unidad exFAT. Verificando integridad..." "/usr/share/icons/Papirus/128x128/apps/disk-utility.svg"
+			echo "$contra" | sudo -S fsck.exfat -p "/dev/$unidad"
+			opciones+=",uid=1000,gid=1000,fmask=0022,dmask=0022"
+		elif [[ $tipo == 'fat32' || $tipo == 'vfat' ]]; then
+			opciones+=",uid=1000,gid=1000,umask=0022"
+			tipo="vfat"
+		fi
+
+		echo "$contra" | sudo -S mkdir -p "$punto_de_montaje"
+		echo "$contra" | sudo -S mount -t "$tipo" -o "$opciones" "/dev/$unidad" "$punto_de_montaje"
+
+		if [[ $tipo == 'ext4' || $tipo == 'ext3' || $tipo == 'ext2' ]]; then
+			echo "$contra" | sudo -S chown -R "$USER:" "$punto_de_montaje"
+		fi
+	else
+		if [[ ( "$unidad" == *192.168.1.210:* && "$NOMBRE_EQUIPO" == "Yuusha #01" ) || ( "$unidad" == *192.168.1.45:* && "$NOMBRE_EQUIPO" == "Yuusha #03" ) ]]; then
+			notificación "La raíz ya está montada."
+			return
+		fi
+
+		local punto_de_montaje="$HOME/Remoto"
+
+		if [ ! -d "$punto_de_montaje" ]; then
+			notificación "Se creará la carpeta raíz del montaje remoto."
+			mkdir -p "$punto_de_montaje"
+		fi
+
+		local etiqueta="$unidad"
+		if [[ "$etiqueta" == *192.168.1.210:* ]]; then
+			local etiqueta="Yuusha #01"
+		elif [[ "$etiqueta" == *192.168.1.45:* ]]; then
+			local etiqueta="Yuusha #03"
+		else
+			local etiqueta="/"
+		fi
+
+		local punto_de_montaje="$punto_de_montaje/$etiqueta"
+		mkdir -p "$punto_de_montaje"
+
+		if mountpoint -q "$punto_de_montaje"; then
+			notificación "$etiqueta ya está montado." "/usr/share/icons/Papirus/128x128/apps/disk-usage-analyzer.svg"
+			return 0
+		fi
+
+		if ! sshfs "$unidad" "$punto_de_montaje"; then
+			notificación "No se pudo montar $etiqueta." "/usr/share/icons/Papirus/128x128/apps/xfce4-fsguard-plugin-warning.svg"
+			return 1
+		fi
+
+		notificación "Se recibió para montar $etiqueta."
 	fi
-
-	if ( mount | grep -q "/dev/$unidad" ); then
-		notificación "$etiqueta ya está montado." "/usr/share/icons/Papirus/128x128/apps/disk-usage-analyzer.svg"
-		return
-	fi
-
-	if [[ $tipo == 'ntfs' ]]; then
-		notificación "$etiqueta es una unidad NTFS. Ejecutando reparación para evitar errores al montarlo." "/usr/share/icons/Papirus/128x128/apps/disk-utility.svg"
-		echo "$contra" | sudo -S ntfsfix -d -b "/dev/$unidad"
-		opciones+=",uid=1000,gid=1000"
-		tipo="ntfs-3g"
-	elif [[ $tipo == 'exfat' ]]; then
-		notificación "$etiqueta es una unidad exFAT. Verificando integridad..." "/usr/share/icons/Papirus/128x128/apps/disk-utility.svg"
-		echo "$contra" | sudo -S fsck.exfat -p "/dev/$unidad"
-		opciones+=",uid=1000,gid=1000,fmask=0022,dmask=0022"
-	elif [[ $tipo == 'fat32' || $tipo == 'vfat' ]]; then
-        opciones+=",uid=1000,gid=1000,umask=0022"
-        tipo="vfat"
-    fi
-
-	echo "$contra" | sudo -S mkdir -p "$punto_de_montaje"
-	echo "$contra" | sudo -S mount -t "$tipo" -o "$opciones" "/dev/$unidad" "$punto_de_montaje"
-
-	if [[ $tipo == 'ext4' || $tipo == 'ext3' || $tipo == 'ext2' ]]; then
-        echo "$contra" | sudo -S chown -R "$USER:" "$punto_de_montaje"
-    fi
 
 	notificación "Se ha montado $etiqueta." "/usr/share/icons/Papirus/128x128/devices/drive-removable-media.svg"
 }
@@ -398,13 +474,13 @@ EOF
 				fi
 			;;
 			'montaje_de_unidades')
-				for unidad in $unidades_conectadas; do
-					montaje "$unidad"
+				for unidad in "${unidades_conectadas[@]}"; do
+					montar "$unidad"
 				done
 			;;
 			'desmontaje_de_unidades')
-				for unidad in $unidades_conectadas; do
-					desmontaje "$unidad"
+				for unidad in "${unidades_conectadas[@]}"; do
+					desmontar "$unidad"
 				done
 			;;
 		esac
