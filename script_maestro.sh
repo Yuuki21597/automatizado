@@ -41,6 +41,7 @@ listado_de_unidades() {
 
 montar() {
 	local etiqueta="$1"
+	local tipo="${2:-LABEL}"
 
 	if [[ "$etiqueta" == "Yuusha #01" && "$NOMBRE_EQUIPO" != "Yuusha #01" ]]; then
 		local etiqueta="$USER@192.168.1.210:/"
@@ -49,7 +50,7 @@ montar() {
 	fi
 
 	if [[ "$etiqueta" != *:* ]]; then
-		local unidad=$(lsblk -n -P -o LABEL,NAME | grep "NAME=\"$etiqueta\"" | awk -F '"' '{print $4}')
+		local unidad=$(lsblk -n -P -o LABEL,NAME | grep "$tipo=\"$etiqueta\"" | awk -F '"' '{print $4}')
 	else
 		local unidad="$etiqueta"
 	fi
@@ -62,32 +63,15 @@ montar() {
 	montaje "$unidad"
 }
 
-desmontar() {
-	local unidad=$1
-
-	if [[ "$unidad" == "Yuusha #01" && "$NOMBRE_EQUIPO" != "Yuusha #01" ]]; then
-		local unidad="$USER@192.168.1.210:/"
-	elif [[ "$unidad" == "Yuusha #03" && "$NOMBRE_EQUIPO" != "Yuusha #03" ]]; then
-		local unidad="$USER@192.168.1.45:/"
-	fi
-
-	if [[ "$unidad" != *:* ]]; then
-		local etiqueta=$(lsblk -rno NAME,LABEL | awk -v u="$unidad" '$1==u {print $2}' | sed 's/\\x20/ /g')
-	else
-		local etiqueta="$unidad"
-	fi
-
-	if [[ -z "$etiqueta" ]]; then
-        notificación "No se encontró $unidad." "/usr/share/icons/Papirus/128x128/apps/xfce4-fsguard-plugin-warning.svg"
-        return
-    fi
-
-	desmontaje "$etiqueta"
-}
-
 desmontaje() {
 	local etiqueta=$1
 	local etiqueta_escapada="${etiqueta/ /\\\\x20}"
+
+	if [[ "$etiqueta" == "Yuusha #01" && "$NOMBRE_EQUIPO" != "Yuusha #01" ]]; then
+		local etiqueta="$USER@192.168.1.210:/"
+	elif [[ "$etiqueta" == "Yuusha #03" && "$NOMBRE_EQUIPO" != "Yuusha #03" ]]; then
+		local etiqueta="$USER@192.168.1.45:/"
+	fi
 
 	if [[ "$etiqueta" != *:* ]]; then
 		local punto_de_montaje=$(lsblk -rno LABEL,MOUNTPOINT | awk -v e="$etiqueta_escapada" '$1==e {print $2}')
@@ -197,8 +181,6 @@ montaje() {
 			notificación "No se pudo montar $etiqueta." "/usr/share/icons/Papirus/128x128/apps/xfce4-fsguard-plugin-warning.svg"
 			return 1
 		fi
-
-		notificación "Se recibió para montar $etiqueta."
 	fi
 
 	notificación "Se ha montado $etiqueta." "/usr/share/icons/Papirus/128x128/devices/drive-removable-media.svg"
@@ -470,12 +452,12 @@ EOF
 			;;
 			'desmontar')
 				if [[ -n "$3" ]]; then
-					desmontar "$3"
+					desmontaje "$3"
 				fi
 			;;
 			'montaje_de_unidades')
 				for unidad in "${unidades_conectadas[@]}"; do
-					montar "$unidad"
+					montar "$unidad" "NAME"
 				done
 			;;
 			'desmontaje_de_unidades')
