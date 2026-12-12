@@ -9,7 +9,7 @@ datos: list[list[str]] = [
 	['genshin_impact', 'Genshin Impact', 'steam steam://rungameid/10029789293884473344', f'{AUTO}/imagenes/icono-genshin-impact.png'],
 	['memes', 'Memes', f'{SM} meme', f'{AUTO}/memes_y_emotes/YuunaWtf.png'],
 	['mp3tag', 'mp3tag', f'{SM} app mp3tag', f'{AUTO}/imagenes/icono-mp3tag.png'],
-	['pkvault', 'PKVault', f'{SM} app PKVault', f'{AUTO}/imagenes/icono-pkvault.svg'],
+	['pkvault', 'PKVault', f'{SM} app PKVault', f'{AUTO}/imagenes/logo-bamco-pokemon.png'],
 	['pkhex', 'PKHeX', f'{SM} app PKHeX', f'{AUTO}/imagenes/icono-pkhex.png'],
 ]
 
