@@ -286,7 +286,7 @@ case $1 in
 					gestor="pacman"
 				fi
 
-				paquetes_listados=("go" "yay-debug" "oh-my-posh-git-debug" "cubeb-debug" "zahar-git-debug" "nomacs-debug" "catch2" "aimp-debug" "iwgtk-debug" "jq" "oniguruma" "adwaita-fonts" "gnu-free-fonts" "ttf-jetbrains-mono" "noto-fonts" "noto-fonts-extra")
+				paquetes_listados=("go" "yay-debug" "oh-my-posh-git-debug" "cubeb-debug" "azahar-git-debug" "nomacs-debug" "catch2" "aimp-debug" "iwgtk-debug" "jq" "oniguruma" "adwaita-fonts" "gnu-free-fonts" "ttf-jetbrains-mono" "noto-fonts" "noto-fonts-extra")
 
 				huerfanos=()
 				mapfile -t huerfanos < <($gestor -Qdttq 2>/dev/null)
@@ -579,15 +579,21 @@ EOF
 			'mpv')
 				sudo pacman -S --needed lua luajit libxpresent
 				
-				if ! [ -d "$REPO/mpv" ]; then
+				if ! [ -d "$REPO/mpv-build" ]; then
 					cd "$REPO"
 					git clone https://github.com/mpv-player/mpv-build.git
 				fi
 
 				cd "$REPO/mpv-build"
+
+				sed -i 's/OPTIONS="--enable-gpl --disable-debug --disable-doc --enable-static --disable-shared --enable-pic"/OPTIONS="--enable-gpl --disable-debug --disable-doc --enable-static --disable-shared --enable-pic --enable-libdav1d"/' "$REPO/mpv-build/scripts/ffmpeg-config"
+
 				sudo pacman -S meson nasm vulkan-headers yt-dlp
 				./rebuild -j6
 				sudo ./install
+
+				sed -i 's/OPTIONS="--enable-gpl --disable-debug --disable-doc --enable-static --disable-shared --enable-pic --enable-libdav1d"/OPTIONS="--enable-gpl --disable-debug --disable-doc --enable-static --disable-shared --enable-pic"/' "$REPO/mpv-build/scripts/ffmpeg-config"
+
 				sudo pacman -Rns meson nasm vulkan-headers yt-dlp
 			;;
 			'pkvault')
