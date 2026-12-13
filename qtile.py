@@ -238,7 +238,9 @@ GUARDADO_DE_CAPTURAS: bool = False
 MARGEN_GENERAL: int = 3
 ESPACIADOR: int = 5
 
-CARPETAS_DE_FONDOS: list[Any] = []
+CARPETAS_DE_FONDOS: list[Any] = [
+	f'{IMÁGENES}/Fondos',
+]
 FONDOS_DE_PANTALLA: list[str] = [
 	f'{AUTO}/imagenes/logo-qtile.svg',
 	f'{AUTO}/imagenes/xfce-x.svg',
@@ -913,6 +915,8 @@ def crear_listado_de_fondos() -> None:
 def seleccionar_fondo() -> str | None:
 	global FONDOS_DE_PANTALLA
 	global FONDOS_USADOS
+
+	crear_listado_de_fondos()
 
 	disponibles: list[str] = list(set(FONDOS_DE_PANTALLA) - FONDOS_USADOS)
 	if disponibles:
