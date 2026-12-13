@@ -212,7 +212,6 @@ libxmu
 libxrandr
 libxrender
 libxt
-lua54
 mtdev
 pixman
 xf86-input-libinput
@@ -669,7 +668,6 @@ gst-plugins-base
 lapack
 libdc1394
 protobuf
-verdict
 opencv
 nomacs-git
 lsof
@@ -740,7 +738,7 @@ wavpack
 tauon-music-box
 alsa-card-profiles
 libldac
-libappindicator
+libayatana-appindicator
 sord
 serd
 libdbusmenu-glib
@@ -843,6 +841,7 @@ steam-devices
 steam
 openh264
 minizip
+simdutf
 cef
 libdatachannel
 libjuice
@@ -872,3 +871,6 @@ node-gyp
 dosfstools
 numactl
 sshfs
+deno
+yt-dlp-ejs
+yt-dlp
