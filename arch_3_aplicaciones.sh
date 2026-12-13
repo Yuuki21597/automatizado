@@ -69,7 +69,7 @@ xdg-mime default com.github.FontManager.FontViewer.desktop font/ttf
 xdg-mime default com.github.FontManager.FontViewer.desktop font/otf
 
 # Se hace necesario para mayor comodidad usar Visual Studio Code. Requiere pasos previos para prepararlo de la mejor manera. Primero que todo, un gestor de archivos. Será Thunar porque puede manejar más de 40 000 archivos en un carpeta. Añado thunar-volman y gvfs para gestión de unidades externas y ntfs-3g para unidades externas ntfs. Esta última seguramente requiera intervención manual.
-$gestor thunar thunar-volman gvfs ntfs-3g ntfsprogs exfatprogs xarchiver unzip unrar p7zip tumbler ffmpegthumbnailer libopenraw
+$gestor thunar thunar-volman gvfs gvfs-mtp ntfs-3g ntfsprogs exfatprogs xarchiver unzip unrar p7zip tumbler ffmpegthumbnailer libopenraw
 
 # Capturas, notificaciones y portapapeles.
 $gestor maim dunst copyq

@@ -543,6 +543,8 @@ xfconf
 7zip
 ffmpegthumbnailer
 gvfs
+libmtp
+gvfs-mtp
 libopenraw
 ntfs-3g
 ntfsprogs
