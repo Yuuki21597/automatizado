@@ -14,7 +14,7 @@ import sys
 lib = f'{getenv('REPO', '')}/librerias'
 sys.path.append(lib)
 
-from lib_recursos_nativos import notificación as nt, pipas
+from lib_recursos_nativos import notificación as nt, pipas # pyright: ignore[reportMissingImports]
 
 from qtile_extras.layout.decorations.borders import ConditionalBorder, ConditionalBorderWidth
 from libqtile.layout.base import Layout as qtileLayout

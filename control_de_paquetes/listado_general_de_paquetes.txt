@@ -760,6 +760,9 @@ gst-plugin-pipewire
 pipewire-audio
 sratom
 xdotool
+cjson
+libmicrohttpd
+librist
 rustdesk
 qrencode
 iwgtk
