@@ -11,7 +11,7 @@ from typing import Any
 from os import listdir, path as os_ruta, getenv, kill as os_cierre
 
 import sys
-lib = f'{getenv('REPO', '')}/librerias'
+lib = f'{getenv('REPO', '')}/librerias/src/librerias'
 sys.path.append(lib)
 
 from lib_recursos_nativos import notificación as nt, pipas # pyright: ignore[reportMissingImports]
