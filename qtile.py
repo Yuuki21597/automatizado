@@ -1216,6 +1216,7 @@ def inicio_único() -> None:
 	inicio_asíncrono: list[list[str]] = [
 		[SCRIPT, 'consola', 'reiniciar-audio'],
 		[f'{REPO}/entornos/scripts/bin/python', f'{REPO}/reloj_de_anime/main.py'],
+		[f'{REPO}/entornos/scripts/bin/python', f'{REPO}/gestor_de_series/main.py'],
 	]
 
 
