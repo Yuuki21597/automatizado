@@ -1294,8 +1294,11 @@ def reconfiguración_de_pantallas() -> None:
 
 @hook.subscribe.shutdown
 def apagado() -> None:
+	unidad: str = 'Yuusha #03' if NOMBRE_EQUIPO != 'Yuusha #03' else 'Yuusha #01'
+
 	ejecutar_al_cierre: list[list[str]] = [
 		['rm', '-f', '/tmp/redshift_actual'],
+		[f'{SCRIPT}', 'unidades', 'desmontar', f'{unidad}']
 	]
 
 	for comando in ejecutar_al_cierre:
