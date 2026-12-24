@@ -192,8 +192,7 @@ $gestor aimp
 # Qtile-extras, para personalización de Qtile.
 $gestor qtile-extras
 
-# Al instalar vbam-wx hay que cambiarla la flag -DENABLE_LINK porque la trae en False.
-$gestor sfml vbam-wx melonds azahar-git ryujinx --editmenu
+$gestor mgba-qt-git melonds azaharplus-appimage ryujinx --editmenu
 
 # Steam
 if ! command -v steam > /dev/null; then

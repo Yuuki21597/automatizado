@@ -328,13 +328,13 @@ case $1 in
 				sed -i "s/PreferredUserName/$preferred_user_name/g" "$archivo_tmp"
 				reemplazar_con_variables_globales "$archivo_tmp" "$archivo_final"
 
-				# vbam.
+				# mgba.
 				ruta="\/run\/media\/$USER\/Yuusha #12"
-				archivo_final="$AUTO/vbam.ini"
-				sed "s/carpeta/$ruta/g" "$AUTO/plantilla_de_vbam" > "$archivo_tmp"
+				archivo_final="$AUTO/mgba.ini"
+				sed "s/carpeta/$ruta/g" "$AUTO/plantilla_de_mgba" > "$archivo_tmp"
 				reemplazar_con_variables_globales "$archivo_tmp" "$archivo_final"
-				mkdir -p "$HOME/.config/visualboyadvance-m"
-				ln -sf "$AUTO/vbam.ini" "$HOME/.config/visualboyadvance-m/vbam.ini"
+				mkdir -p "$HOME/.config/mgba"
+				ln -sf "$AUTO/mgba.ini" "$HOME/.config/mgba/config.ini"
 
 				# MelonDS.
 				archivo_final="$AUTO/melonDS_conf"

@@ -680,12 +680,14 @@ oh-my-posh-git
 qt6-multimedia-ffmpeg
 enet
 faad2
-openal
 qt6-multimedia
-zip
 mbedtls3
 sfml
-vbam-wx
+nanosvg
+librice
+libzip
+libmgba-git
+mgba-qt-git
 melonds
 azaharplus-appimage
 libhwasan
