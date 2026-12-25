@@ -34,6 +34,14 @@ from subprocess import run as subproceso, Popen as asíncrono
 # Reimplementaciones.
 
 
+# Monkey patch para la 0.38 de qtile
+
+from xcffib.xproto import xprotoExtension
+
+if not hasattr(xprotoExtension, "UnmapWindowUnchecked"):
+    xprotoExtension.UnmapWindowUnchecked = xprotoExtension.UnmapWindow
+
+
 # Painter para fondos de pantalla.
 class NewPainter(Painter):
 	def paint(self, screen, image_path, mode = None) -> None:

@@ -230,7 +230,7 @@ case $1 in
 # Sección 1: Arranque del sistema.
 	'inicio')
 		case "$2" in
-			'qtile'|'qtile-dev')
+			'xfce'|'xfce4'|'qtile'|'qtile-dev')
 				startx "$HOME/.xinitrc" "$2" "$@"
 			;;
 			*)

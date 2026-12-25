@@ -14,6 +14,9 @@ copyq &
 export ENTORNO=${1:-'qtile-dev'}
 
 case "$ENTORNO" in
+	'xfce'|'xfce4')
+		exec startxfce4
+		;;
 	'qtile'|'qtile-dev')
 		xrdb -merge ~/.Xresources
 		dato=$(xrdb -query | grep Xft.dpi | tr ' \t' ' ')
